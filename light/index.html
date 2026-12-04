@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light Unit Converter</title>
+  <meta name="description" content="Spectrum-based conversion between illuminance (lux), PPFD (µmol·m⁻²·s⁻¹) and irradiance (W·m⁻²) for sunlight and horticultural LEDs.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="theme-color" content="#123b45">
+  <link rel="preload" href="../assets/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../assets/vendor/d3.v7.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 4 7l3 3M4 7h13M17 20l3-3-3-3M20 17H7"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="header-wrap">
+      <a class="site-back" href="../" data-i18n-attr="aria-label:app.back"><svg class="ic"><use href="#i-back"/></svg></a>
+      <div class="site-title" data-i18n="app.name">Light Unit Converter</div>
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="en" aria-pressed="true">EN</button>
+        <button data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="lc">
+    <div class="side">
+      <section class="panel source">
+        <h2 class="sec"><label for="source" data-i18n="src.title"></label></h2>
+        <select id="source"></select>
+        <div class="hero">
+          <div class="k" data-i18n="src.hero"></div>
+          <div class="v num"><output id="hero">–</output><small>µmol·m⁻²·s⁻¹</small></div>
+          <div class="s" data-i18n="src.heroNote"></div>
+        </div>
+      </section>
+
+      <section class="panel convert" aria-labelledby="conv-title">
+        <h2 class="sec" id="conv-title" data-i18n="conv.title"></h2>
+        <div class="field">
+          <label for="in-lux"><span data-i18n="q.lux"></span></label>
+          <div class="unit-input"><input id="in-lux" data-unit="lux" type="number" inputmode="decimal" min="0" step="any"><span class="unit">lux</span></div>
+        </div>
+        <div class="field">
+          <label for="in-ppfd"><span data-i18n="q.ppfd"></span></label>
+          <div class="unit-input"><input id="in-ppfd" data-unit="ppfd" type="number" inputmode="decimal" min="0" step="any"><span class="unit">µmol·m⁻²·s⁻¹</span></div>
+        </div>
+        <div class="field">
+          <label for="in-wm2"><span data-i18n="q.wm2"></span></label>
+          <div class="unit-input"><input id="in-wm2" data-unit="wm2" type="number" inputmode="decimal" min="0" step="any"><span class="unit">W·m⁻²</span></div>
+        </div>
+        <p class="hint"><svg class="ic"><use href="#i-swap"/></svg><span data-i18n="conv.hint"></span></p>
+      </section>
+    </div>
+
+    <section class="panel spectrum" aria-labelledby="spec-title">
+      <div class="panel-head">
+        <h2 class="sec" id="spec-title" data-i18n="spec.title"></h2>
+        <span class="key"><i class="sw par"></i><span data-i18n="spec.par"></span></span>
+      </div>
+      <div id="spec" class="spec-box" role="img" data-i18n-attr="aria-label:spec.aria"></div>
+    </section>
+
+    <section class="panel factors" aria-labelledby="fac-title">
+      <h2 class="sec" id="fac-title" data-i18n="fac.title"></h2>
+      <div class="fac-grid" id="factors"></div>
+      <p class="totals" id="totals"></p>
+    </section>
+
+    <details class="panel table-panel" id="table-panel">
+      <summary>
+        <svg class="ic chev"><use href="#i-chevron"/></svg>
+        <span class="sum-title" data-i18n="tab.title"></span>
+        <span class="muted" data-i18n="tab.rows"></span>
+      </summary>
+      <div class="table-tools">
+        <p class="muted" data-i18n="tab.note"></p>
+        <button class="btn-sm" id="dl-csv"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="table">
+          <thead><tr>
+            <th data-i18n-html="th.nm"></th><th data-i18n-html="th.mw"></th><th data-i18n-html="th.w"></th>
+            <th data-i18n-html="th.v"></th><th data-i18n-html="th.lux"></th><th data-i18n-html="th.ppfd"></th><th data-i18n-html="th.wm2"></th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </details>
+
+    <footer class="method">
+      <p><svg class="ic"><use href="#i-info"/></svg><span data-i18n-html="method"></span></p>
+    </footer>
+  </main>
+</body>
+</html>
