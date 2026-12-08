@@ -608,7 +608,7 @@ function syncSettings() {
   $("api-url").value = cfg.api.url;
   $("api-interval").value = cfg.api.interval;
   $("api-unit").value = cfg.api.unit || "s";
-  $("gh-vol").textContent = volume() > 0 ? t("set.vol", { v: fmt(volume(), 0) }) : t("set.noVol");
+  $("gh-vol").textContent = volume() > 0 ? t("set.vol", { v: fmt(volume(), 0) }) : "";
   $("pressure-note").textContent = t("set.p", { p: fmt(pressure() / 1000, 2) });
   $("lang").value = cfg.lang;
   renderTexts();
