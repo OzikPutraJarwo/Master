@@ -5,7 +5,7 @@
 
 import { state } from "./psychro.js";
 import { INPUTS, solveState, mix, processCalc } from "./tools.js";
-import { drawChart, exportSVG, DEFAULT_LINES, ACTION_LABEL } from "./chart.js";
+import { drawChart, exportSVG, DEFAULT_LINES, ACTION_LABEL, FULL_RANGE } from "./chart.js";
 import { t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -276,7 +276,7 @@ function bind() {
   const cfg = () => ctx.cfg();
   $("tview-psy").addEventListener("click", () => { cfg().view = "psy"; ctx.save(); render(); });
   $("tview-mollier").addEventListener("click", () => { cfg().view = "mollier"; ctx.save(); render(); });
-  $("treset-range").addEventListener("click", () => { cfg().range = { tMin: 0, tMax: 45, wMin: 0, wMax: 30 }; ctx.save(); render(); });
+  $("treset-range").addEventListener("click", () => { cfg().range = { ...FULL_RANGE }; ctx.save(); render(); });
   $("tfit").addEventListener("click", () => {
     if (!proj.points.length) return;
     const ts = proj.points.map((q) => q.t), ws = proj.points.map((q) => q.w * 1000);

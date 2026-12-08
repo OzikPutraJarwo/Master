@@ -7,7 +7,7 @@ import { DEFAULT_ZONE } from "./zone.js";
 import { DEFAULT_DSS, DEFAULT_BASELINE, RISK } from "./dss.js";
 import { parseText, toSeries, toProfile, fetchSensor, outsideFromSeries, fieldNames, extractRecords } from "./data.js";
 import { evaluate, toCSV } from "./report.js";
-import { drawChart, exportSVG, ACTION_LABEL, DEFAULT_LINES } from "./chart.js";
+import { drawChart, exportSVG, ACTION_LABEL, DEFAULT_LINES, FULL_RANGE } from "./chart.js";
 import { initTools, render as renderTools, relabel as relabelTools, addHour } from "./tools-ui.js";
 import { drawSeries } from "./series.js";
 import { loadRows, saveRows, replaceRows, clearRows, usage } from "./store.js";
@@ -15,7 +15,6 @@ import { t, tDefault, setLang, setCustom, applyStatic, EDITABLE } from "./i18n.j
 
 const $ = (id) => document.getElementById(id);
 const STORE = "psychromol-settings-v3"; // v3: literature-based zone defaults
-const FULL_RANGE = { tMin: 0, tMax: 45, wMin: 0, wMax: 30 };
 // Demo datasets (hourly, 3 months; made by tools/make-demo-data.mjs). Each demo
 // sets the crop.
 const DEMOS = {
@@ -312,7 +311,6 @@ function renderTable() {
   const hasOut = data.series.some((r) => r.out);
   const keys = ["time", "tdb", "rh", "w", "tdp", "vpd", "cm", "h", ...(hasOut ? ["outT", "outW"] : []), "zone", "action"];
   const from = Math.max(0, data.results.length - tableRows);
-  $("raw-note").textContent = from ? t("raw.latest", { k: data.results.length - from, n: data.results.length }) : "";
   $("raw-more").hidden = !from;
   const body = data.results.slice(from).map((r, j) => {
     const i = from + j;

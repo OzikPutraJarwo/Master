@@ -15,20 +15,15 @@ const DICT = {
     "src.ref": "Reference", "src.led": "Horticultural LEDs",
     "src.sun": "Sunlight (ASTM G173 AM1.5)",
     "src.hero": "PPFD per 1000 lux",
-    "src.heroNote": "Set by the shape of the spectrum, not by its brightness.",
     "conv.title": "Convert",
     "q.lux": "Illuminance", "q.ppfd": "PPFD (400–700 nm)", "q.wm2": "Irradiance (350–800 nm)",
-    "conv.hint": "Type in any field; the other two follow the spectrum of the selected source.",
     "spec.title": "Spectrum",
     "spec.par": "PAR 400–700 nm",
     "spec.x": "Wavelength (nm)", "spec.y": "Spectral irradiance (mW·m⁻²·nm⁻¹)",
     "spec.aria": "Spectral irradiance of the selected light source from 350 to 800 nm",
     "fac.title": "Conversion factors",
     "fac.from": "From {q}",
-    "fac.totals": "Totals of the stored spectrum: {lux} lux, {ppfd} µmol·m⁻²·s⁻¹ and {wm2} W·m⁻². These depend on the distance at which the spectrum was measured; the factors above do not.",
     "tab.title": "Calculation per wavelength",
-    "tab.rows": "451 rows, 1 nm",
-    "tab.note": "Each total is the sum of its column. PPFD counts 400–700 nm only.",
     "tab.sum": "Total",
     "th.nm": "λ (nm)", "th.mw": "E<sub>e</sub>(λ) (mW·m⁻²·nm⁻¹)", "th.w": "E<sub>e</sub>(λ) (W·m⁻²·nm⁻¹)",
     "th.v": "V(λ)", "th.lux": "Illuminance (lux)", "th.ppfd": "PPFD (µmol·m⁻²·s⁻¹)", "th.wm2": "Irradiance (W·m⁻²)",
@@ -42,20 +37,15 @@ const DICT = {
     "src.ref": "기준 광원", "src.led": "원예용 LED",
     "src.sun": "태양광 (ASTM G173 AM1.5)",
     "src.hero": "1000 lux당 PPFD",
-    "src.heroNote": "밝기가 아니라 분광 분포의 모양에 따라 정해집니다.",
     "conv.title": "변환",
     "q.lux": "조도", "q.ppfd": "PPFD (400–700 nm)", "q.wm2": "방사조도 (350–800 nm)",
-    "conv.hint": "아무 칸에나 입력하면 선택한 광원의 분광 분포에 따라 나머지 두 값이 계산됩니다.",
     "spec.title": "분광 분포",
     "spec.par": "PAR 400–700 nm",
     "spec.x": "파장 (nm)", "spec.y": "분광 방사조도 (mW·m⁻²·nm⁻¹)",
     "spec.aria": "선택한 광원의 350–800 nm 분광 방사조도",
     "fac.title": "변환 계수",
     "fac.from": "{q} 기준",
-    "fac.totals": "저장된 분광 분포의 합계: {lux} lux, {ppfd} µmol·m⁻²·s⁻¹, {wm2} W·m⁻². 이 값은 측정 거리에 따라 달라지지만 위의 변환 계수는 달라지지 않습니다.",
     "tab.title": "파장별 계산",
-    "tab.rows": "451행, 1 nm 간격",
-    "tab.note": "각 합계는 해당 열의 합입니다. PPFD는 400–700 nm만 포함합니다.",
     "tab.sum": "합계",
     "th.nm": "λ (nm)", "th.mw": "E<sub>e</sub>(λ) (mW·m⁻²·nm⁻¹)", "th.w": "E<sub>e</sub>(λ) (W·m⁻²·nm⁻¹)",
     "th.v": "V(λ)", "th.lux": "조도 (lux)", "th.ppfd": "PPFD (µmol·m⁻²·s⁻¹)", "th.wm2": "방사조도 (W·m⁻²)",
@@ -121,7 +111,7 @@ for (const [u, el] of Object.entries(inputs)) {
 
 // ---- factors ----
 function renderFactors() {
-  const { f, lux, ppfd, wm2 } = current();
+  const { f } = current();
   $("#hero").textContent = fmt(f.luxToPpfd * 1000, 4);
   const rows = [
     ["lux", "lux", [[f.luxToPpfd, U_PPFD], [f.luxToWm2, U_WM2]]],
@@ -133,7 +123,6 @@ function renderFactors() {
       <div class="fac-q">${t("fac.from", { q: t("q." + q) })}</div>
       ${list.map(([v, u]) => `<div class="fac-row"><span class="one">1 ${unit} =</span><span class="num v">${fmt(v)}</span><span class="u">${u}</span></div>`).join("")}
     </div>`).join("");
-  $("#totals").textContent = t("fac.totals", { lux: fmt(lux, 5), ppfd: fmt(ppfd, 4), wm2: fmt(wm2, 4) });
 }
 
 // ---- table ----
@@ -159,7 +148,7 @@ function drawSpectrum() {
   if (!W || !H) return;
   const data = SOURCES.find((s) => s.id === state.source).wave;
   const narrow = W < 520;
-  const m = { top: 12, right: 12, bottom: 42, left: narrow ? 44 : 54 };
+  const m = { top: 12, right: 12, bottom: 42, left: 56 };
   const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
   const x = d3.scaleLinear().domain([350, 800]).range([0, iw]);
   const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d[1]) * 1.08]).nice().range([ih, 0]);

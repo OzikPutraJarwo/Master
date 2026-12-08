@@ -19,7 +19,6 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.3"/></symbol>
-    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 4 7l3 3M4 7h13M17 20l3-3-3-3M20 17H7"/></symbol>
   </svg>
 
   <header class="topbar">
@@ -41,7 +40,6 @@
         <div class="hero">
           <div class="k" data-i18n="src.hero"></div>
           <div class="v num"><output id="hero">–</output><small>µmol·m⁻²·s⁻¹</small></div>
-          <div class="s" data-i18n="src.heroNote"></div>
         </div>
       </section>
 
@@ -59,7 +57,6 @@
           <label for="in-wm2"><span data-i18n="q.wm2"></span></label>
           <div class="unit-input"><input id="in-wm2" data-unit="wm2" type="number" inputmode="decimal" min="0" step="any"><span class="unit">W·m⁻²</span></div>
         </div>
-        <p class="hint"><svg class="ic"><use href="#i-swap"/></svg><span data-i18n="conv.hint"></span></p>
       </section>
     </div>
 
@@ -74,17 +71,14 @@
     <section class="panel factors" aria-labelledby="fac-title">
       <h2 class="sec" id="fac-title" data-i18n="fac.title"></h2>
       <div class="fac-grid" id="factors"></div>
-      <p class="totals" id="totals"></p>
     </section>
 
     <details class="panel table-panel" id="table-panel">
       <summary>
         <svg class="ic chev"><use href="#i-chevron"/></svg>
         <span class="sum-title" data-i18n="tab.title"></span>
-        <span class="muted" data-i18n="tab.rows"></span>
       </summary>
       <div class="table-tools">
-        <p class="muted" data-i18n="tab.note"></p>
         <button class="btn-sm" id="dl-csv"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
       </div>
       <div class="table-wrap">

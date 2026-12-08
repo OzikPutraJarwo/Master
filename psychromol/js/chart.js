@@ -15,6 +15,9 @@ export function project(view, t, w) {
   return view === "mollier" ? [wg, enthalpy(t, w) - 2.501 * wg] : [t, wg];
 }
 
+// Default axis range ("Full range" button). Narrower ranges count as zoomed in.
+export const FULL_RANGE = { tMin: 0, tMax: 45, wMin: 0, wMax: 30 };
+
 // Action names in the active language (ACTION_LABEL.heating, etc.).
 export const ACTION_LABEL = new Proxy({}, { get: (_, k) => tr(`act.${String(k)}`) });
 
@@ -28,9 +31,9 @@ export const DEFAULT_LINES = {
   grid: { show: true, color: "", width: 0 },
 };
 
-// opts: { view, range: {tMin, tMax, wMax}, p, series, current, zone, rec, outside,
+// opts: { view, range: {tMin, tMax, wMin, wMax}, full (range that counts as not zoomed), p, series, current, zone, rec, outside,
 //         lines, marks: { points: [{t, w, label}], procs: [{a, b}] },
-//         onPick(i), onAdd(t, w), tooltip(html|null, event) }
+//         onPick(i), onAdd(t, w), onZoom(range, done), tooltip(html|null, event) }
 export function drawChart(svgEl, opts) {
   const { view, range, p, series = [], current, zone, rec, outside, marks } = opts;
   const L = { ...DEFAULT_LINES, ...(opts.lines || {}) };
@@ -205,16 +208,16 @@ export function drawChart(svgEl, opts) {
     const i = nearest(px, py);
     const q = i >= 0 ? series[i] : inv(px, py);
     if (q.w <= 0 || q.w > wSat(q.t) * 1.0001) return opts.tooltip?.(null);
-    const addHint = i < 0 && opts.onAdd ? `<div class="t">${tr("tools.clickAdd")}</div>` : "";
     const s = state(q.t, q.w, p);
     const head = i >= 0 ? q.time.replace("T", " ") : tr("chart.cursor");
     opts.tooltip?.(`<div class="t">${head}</div>
       <div class="r"><b>${s.Tdb.toFixed(1)} °C</b> Tdb · <b>${s.RH.toFixed(0)}%</b> RH</div>
       <div class="r"><b>${(s.W * 1000).toFixed(2)}</b> g/kg W · <b>${(s.VPD / 1000).toFixed(2)}</b> kPa VPD</div>
-      <div class="r"><b>${s.Tdp.toFixed(1)} °C</b> Tdp · <b>${s.h.toFixed(1)}</b> kJ/kg h</div>${i >= 0 ? `<div class="t">${tr("chart.clickHour")}</div>` : addHint}`, e);
+      <div class="r"><b>${s.Tdp.toFixed(1)} °C</b> Tdp · <b>${s.h.toFixed(1)}</b> kJ/kg h</div>`, e);
   }).on("pointerleave", () => opts.tooltip?.(null))
     .on("click", (e) => {
       if (Date.now() - (pinches.get(svgEl)?.end || 0) < 500) return; // no tap right after a pinch
+      if (Date.now() - (pans.get(svgEl)?.end || 0) < 300) return; // no click at the end of a drag
       const [px, py] = d3.pointer(e);
       const i = nearest(px, py);
       if (i >= 0) return opts.onPick?.(i);
@@ -230,6 +233,46 @@ export function drawChart(svgEl, opts) {
     zoomTo(svgEl, inv(px, py), Math.exp(Math.max(-300, Math.min(300, dy)) * 0.0015), range, opts.onZoom);
   } : null;
 
+  // Drag pans the zoomed chart: always with a mouse or pen; with one finger only
+  // while zoomed in (at the full range one finger keeps scrolling the page).
+  const full = opts.full || FULL_RANGE;
+  const zoomed = opts.onZoom && (tMax - tMin < full.tMax - full.tMin - 0.01 || range.wMax - (range.wMin || 0) < full.wMax - (full.wMin || 0) - 0.01);
+  svgEl.style.touchAction = zoomed ? "none" : "";
+  svgEl.classList.toggle("pannable", !!opts.onZoom);
+  if (opts.onZoom) {
+    const pw = W - m.left - m.right, ph = H - m.top - m.bottom;
+    svgEl.onpointerdown = (e) => {
+      if (e.button !== 0 || (e.pointerType === "touch" && !zoomed)) return;
+      const [px, py] = d3.pointer(e, svgEl);
+      if (!inside([px, py])) return;
+      const z = zooms.get(svgEl);
+      if (z?.raf) { cancelAnimationFrame(z.raf); z.raf = 0; }
+      pans.set(svgEl, { ...pans.get(svgEl), id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, last: null,
+        range: { tMin, tMax, wMin: range.wMin || 0, wMax: range.wMax }, pw, ph, view });
+    };
+    svgEl.onpointermove = (e) => {
+      const s = pans.get(svgEl);
+      if (!s || s.id !== e.pointerId || s.id == null) return;
+      const dx = e.clientX - s.x0, dy = e.clientY - s.y0;
+      if (!s.moved) {
+        if (Math.hypot(dx, dy) < 5) return;
+        s.moved = true;
+        try { svgEl.setPointerCapture(e.pointerId); } catch {}
+        svgEl.classList.add("panning");
+        opts.tooltip?.(null);
+      }
+      s.last = panRange(s, dx, dy);
+      opts.onZoom(s.last, false);
+    };
+    svgEl.onpointerup = svgEl.onpointercancel = (e) => {
+      const s = pans.get(svgEl);
+      if (!s || s.id !== e.pointerId) return;
+      s.id = null;
+      svgEl.classList.remove("panning");
+      if (s.moved) { s.end = Date.now(); if (s.last) opts.onZoom(s.last, true); }
+    };
+  } else svgEl.onpointerdown = svgEl.onpointermove = svgEl.onpointerup = svgEl.onpointercancel = null;
+
   // Two-finger pinch zooms on touch screens. One finger still scrolls the page
   // (CSS touch-action: pan-y), so the browser never page-zooms over the chart.
   // The chart point under the fingers stays under them while they move.
@@ -242,6 +285,8 @@ export function drawChart(svgEl, opts) {
   svgEl.ontouchstart = (e) => {
     if (e.touches.length !== 2) return;
     e.preventDefault();
+    const pan = pans.get(svgEl);
+    if (pan) { pan.id = null; svgEl.classList.remove("panning"); }
     const z = zooms.get(svgEl);
     if (z?.raf) { cancelAnimationFrame(z.raf); z.raf = 0; }
     const { mid, dist } = two(e);
@@ -263,6 +308,22 @@ export function drawChart(svgEl, opts) {
     s.on = false; s.end = Date.now();
     if (s.last) opts.onZoom(s.last, true);
   };
+}
+
+// Range for a drag of (dx, dy) screen pixels: the start range shifted so the
+// grabbed chart point follows the pointer. Spans stay the same; the range is
+// clamped to the chart limits. In the Mollier view the vertical axis is close
+// to temperature, so a vertical drag shifts the temperature range.
+const pans = new WeakMap();
+function panRange(s, dx, dy) {
+  const R = s.range, tSpan = R.tMax - R.tMin, wSpan = R.wMax - R.wMin;
+  let dt, dw;
+  if (s.view === "mollier") { dw = -dx / s.pw * wSpan; dt = dy / s.ph * tSpan; }
+  else { dt = -dx / s.pw * tSpan; dw = dy / s.ph * wSpan; }
+  const [t0, t1] = clampSpan(R.tMin + dt, R.tMax + dt, LIMIT.tMin, LIMIT.tMax, LIMIT.tSpan);
+  const [w0, w1] = clampSpan(R.wMin + dw, R.wMax + dw, 0, LIMIT.wMax, LIMIT.wSpan);
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  return { tMin: r3(t0), tMax: r3(t1), wMin: r3(w0), wMax: r3(w1) };
 }
 
 // Range for a pinch: the start range scaled by f around the touched chart point,
