@@ -45,9 +45,9 @@ Perkiraan dari rentang yang sering dikutip untuk tomat greenhouse: siang 08–17
 ## Udara dalam greenhouse
 
 - File CSV atau JSON, atau respons API JSON.
-- Kolom wajib: waktu (`timestamp`, `time`, `datetime`, `date`, `일시`) dan Tdb (`tdb`, `temp`, `temperature`, `기온`). Waktu boleh teks (`2026-03-15 13:00:00`) atau epoch (detik/milidetik).
+- Kolom wajib: waktu (`timestamp`, `time`, `datetime`, `date`, `일시`) dan Tdb (`tdb`, `temp`, `temperature`, `기온`). Waktu boleh teks (`2026-03-15 13:00:00`) atau epoch (detik/milidetik). Teks dengan offset UTC (`2026-04-13T04:00:00Z`, `...+09:00`) diubah ke waktu lokal perangkat (di Korea: 13:00), jadi jam siang tidak salah dinilai dengan zona malam; teks tanpa offset dipakai apa adanya. Pastikan Pi menulis waktu lokal tanpa offset, atau dengan offset yang benar.
 - Ditambah **salah satu** ukuran kelembapan, dipakai dengan urutan prioritas: W (`w`, dalam kg/kg; nilai > 0,5 dianggap g/kg), RH (`rh`, `humidity`, `습도`), titik embun (`tdp`, `dewpoint`, `이슬점온도`), atau VPD (`vpd`, kPa).
-- Opsional, **udara luar di baris yang sama**: suhu (`out_tdb`, `t_out`, `outside_temp`, …) dan RH (`out_rh`, `rh_out`, `outside_rh`, …). Hanya dengan kolom ini ventilasi bisa dinilai.
+- Opsional, **udara luar di baris yang sama**: suhu (`out_tdb`, `t_out`, `outside_temp`, …) dan RH (`out_rh`, `rh_out`, `outside_rh`, …). Hanya dengan kolom ini ventilasi bisa dinilai. Tiap baris memakai bacaan udara luarnya sendiri; udara luar dari CSV ASOS (CLI, per jam) dicocokkan dengan jam yang sama.
 - Format respons asli dari Pi Ozik belum diketahui; Fields membuat aplikasi tetap bisa membacanya tanpa mengubah kode.
 
 ## Profil optimum tanaman

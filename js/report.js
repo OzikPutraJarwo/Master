@@ -3,7 +3,7 @@
 
 import { buildZone, profileAt } from "./zone.js";
 import { recommend, baselineAlarm, ACTIONS, RISK } from "./dss.js";
-import { outsideAt } from "./data.js";
+import { outsideLookup } from "./data.js";
 
 export function evaluate(series, profile, outside, settings, p) {
   const zones = new Map(); // one zone per profile hour (same settings and pressure)
@@ -11,9 +11,10 @@ export function evaluate(series, profile, outside, settings, p) {
     if (!zones.has(hour)) { const opt = profileAt(profile, hour); zones.set(hour, opt ? buildZone(opt, settings.zone, p) : null); }
     return zones.get(hour);
   };
+  const outsideAt = outsideLookup(outside);
   return series.map((row) => {
     const zone = zoneFor(Number(row.time.slice(11, 13)));
-    const o = outsideAt(outside, row.time);
+    const o = outsideAt(row.time);
     const rec = zone ? recommend({ t: row.t, w: row.w }, zone, o, settings.dss, p) : null;
     return { row, zone, outside: o, rec, alarm: rec ? baselineAlarm(rec.state, zone, settings.baseline) : null };
   });

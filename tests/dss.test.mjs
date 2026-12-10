@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseText, toSeries, toProfile, extractRecords, outsideFromSeries, toTime } from "../js/data.js";
+import { parseText, toSeries, toProfile, extractRecords, outsideFromSeries, toTime, outsideLookup } from "../js/data.js";
 import { humRatioFromRH, state } from "../js/psychro.js";
 import { buildZone } from "../js/zone.js";
 import { recommend } from "../js/dss.js";
@@ -80,6 +80,20 @@ test("time keys: minutes, plus seconds only for sub-minute logging", () => {
   assert.equal(toTime("2026-03-15 13:00:05"), "2026-03-15T13:00:05");
   assert.equal(toTime("2026-03-15T13:00"), "2026-03-15T13:00");
   assert.equal(toTime(new Date(2026, 2, 15, 13, 0, 5).getTime()), "2026-03-15T13:00:05");
+});
+
+test("time with a UTC offset is converted to local time (same instant, any machine time zone)", () => {
+  const local = toTime(Date.UTC(2026, 3, 13, 4, 0, 0));
+  assert.equal(toTime("2026-04-13T04:00:00Z"), local);
+  assert.equal(toTime("2026-04-13 13:00:00+09:00"), local);
+  assert.equal(toTime("2026-04-13T13:00:00.000+0900"), local);
+});
+
+test("outside air: own reading at the same time, else first reading of the hour", () => {
+  const at = outsideLookup([{ time: "2026-04-13T13:00", t: 20 }, { time: "2026-04-13T13:05", t: 21 }, { time: "2026-04-13T14:00", t: 22 }]);
+  assert.deepEqual([at("2026-04-13T13:05").t, at("2026-04-13T13:30").t, at("2026-04-13T14:10").t], [21, 20, 22]);
+  assert.equal(at("2026-04-13T15:00"), null);
+  assert.equal(outsideLookup(null)("2026-04-13T13:00"), null);
 });
 
 test("synthetic demo sets: 92 days hourly, flagged synthetic, outside air, tomato profile", () => {

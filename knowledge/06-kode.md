@@ -23,7 +23,7 @@ Tidak ada build step. File HTML, CSS, dan JavaScript langsung dipakai browser. S
 | `js/zone.js` | Zona target per jam (`buildZone`) | tidak |
 | `js/dss.js` | DSS (`recommend`), alarm baseline, konstanta risiko | tidak |
 | `js/report.js` | Evaluasi semua jam, CSV, ringkasan; dipakai aplikasi dan CLI | tidak |
-| `js/data.js` | Membaca CSV/JSON/API, alias kolom, pemetaan kolom user (`toRow(raw, p, map)`, `extractRecords`, `getPath`), stasiun KMA untuk CLI | tidak |
+| `js/data.js` | Membaca CSV/JSON/API, alias kolom, pemetaan kolom user (`toRow(raw, p, map)`, `extractRecords`, `getPath`), waktu (`toTime`), pencocokan udara luar (`outsideLookup`), stasiun KMA untuk CLI | tidak |
 | `js/light.js`, `js/spectra.js` | Rumus dan spektrum modul Light (lihat [10-light.md](10-light.md)) | tidak |
 | `js/light-ui.js` | Halaman Light | ya |
 | `js/tools.js` | Matematika menu Tools: titik dari dua besaran, campuran, beban proses | tidak |

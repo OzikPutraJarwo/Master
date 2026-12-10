@@ -41,15 +41,18 @@ export function getPath(obj, path) {
 
 // Time value → "YYYY-MM-DDTHH:MM", or "YYYY-MM-DDTHH:MM:SS" when the
 // seconds are not zero (sub-minute logging). Local time. Accepts ISO-like
-// text and epoch seconds or milliseconds.
+// text and epoch seconds or milliseconds. Text with a UTC offset ("Z",
+// "+09:00", "+0900") is converted to local time; text without one is kept.
 export function toTime(v) {
   if (v === undefined || v === null || v === "") return "";
-  let s;
-  if (typeof v === "number" || /^\d{9,13}$/.test(String(v).trim())) {
-    const n = Number(v), d = new Date(n < 1e12 ? n * 1000 : n);
+  const txt = String(v).trim();
+  let d = null, s;
+  if (typeof v === "number" || /^\d{9,13}$/.test(txt)) { const n = Number(v); d = new Date(n < 1e12 ? n * 1000 : n); }
+  else if (/\d:\d{2}(:\d{2}(\.\d+)?)?([zZ]|[+-]\d{2}:?\d{2})$/.test(txt)) d = new Date(txt.replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+  if (d && !Number.isNaN(d.getTime())) {
     const z = (x) => String(x).padStart(2, "0");
     s = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
-  } else s = String(v).trim().replace(" ", "T").slice(0, 19);
+  } else s = txt.replace(" ", "T").slice(0, 19);
   return s.length === 19 && s.endsWith(":00") ? s.slice(0, 16) : s;
 }
 
@@ -172,9 +175,11 @@ export function toProfile(records) {
   return [...byHour.values()].sort((a, b) => a.hour - b.hour);
 }
 
-// Outside value for the same clock hour as an inside time.
-export function outsideAt(outside, time) {
-  if (!outside?.length) return null;
-  const key = time.slice(0, 13);
-  return outside.find((o) => o.time.slice(0, 13) === key) ?? null;
+// Outside lookup built once per series: the reading at the same time as the
+// inside row if there is one (outside columns in the data), else the first
+// reading of the same clock hour (hourly KMA ASOS).
+export function outsideLookup(outside) {
+  const ix = new Map();
+  for (const o of outside || []) for (const k of [o.time, o.time.slice(0, 13)]) if (!ix.has(k)) ix.set(k, o);
+  return (time) => ix.get(time) ?? ix.get(time.slice(0, 13)) ?? null;
 }
