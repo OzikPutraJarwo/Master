@@ -4,41 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Greenhouse Environment Tools</title>
-  <meta name="description" content="PsychroMol psychrometric chart and a spectrum-based light unit converter (lux, PPFD, W·m⁻²) for greenhouse environment analysis.">
-  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <meta name="description" content="One platform for greenhouse environment analysis: Air (psychrometric chart with decision support) and Light (lux, PPFD and irradiance from the light spectrum).">
+  <link rel="icon" type="image/svg+xml" href="icon/platform.svg">
   <meta name="theme-color" content="#123b45">
-  <link rel="preload" href="assets/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/home.css">
-  <script type="module" src="assets/home.js"></script>
+  <link rel="preload" href="vendor/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/d3.v7.min.js"></script>
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m-4.5 4.5L12 5l4.5 4.5M5 19.5h14"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 13h5M10 16.5h5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 16c3-1 6-4 8-10"/><path d="M9 18c4-2 7-5 9-9"/></symbol>
+    <symbol id="i-series" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m7 14 3-4 3 3 5-7"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-air" viewBox="0 0 24 24"><path d="M3 8.5h10.5a2.75 2.75 0 1 0-2.75-2.75M3 12.5h15a3 3 0 1 1-3 3M3 16.5h7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
 
   <header class="topbar">
     <div class="header-wrap">
-      <img class="mark" src="assets/icon.svg" alt="" width="34" height="34">
-      <div class="site-title" data-i18n="site.name">Greenhouse Environment Tools</div>
-      <div class="seg" role="group" aria-label="Language">
-        <button data-lang="en" aria-pressed="true">EN</button>
-        <button data-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+      <a class="brand" href="#home" data-i18n-attr="aria-label:app.home"><img src="icon/platform.svg" alt="" width="32" height="32"><span class="site-title" data-i18n="app.name"></span></a>
+      <div class="seg mod-switch" role="group" data-i18n-attr="aria-label:mod.label">
+        <a href="#chart" data-mod-link="air"><svg class="ic"><use href="#i-air"/></svg><span data-i18n="mod.air"></span></a>
+        <a href="#light" data-mod-link="light"><svg class="ic"><use href="#i-sun"/></svg><span data-i18n="mod.light"></span></a>
       </div>
+      <nav class="tabs" data-i18n-attr="aria-label:nav.pages">
+        <a href="#chart" data-page="chart" data-mod-tab="air"><svg class="ic"><use href="#i-chart"/></svg><span data-i18n="nav.chart"></span></a>
+        <a href="#series" data-page="series" data-mod-tab="air"><svg class="ic"><use href="#i-series"/></svg><span data-i18n="nav.series"></span></a>
+        <a href="#tools" data-page="tools" data-mod-tab="air"><svg class="ic"><use href="#i-tools"/></svg><span data-i18n="nav.tools"></span></a>
+        <a href="#light" data-page="light" data-mod-tab="light"><svg class="ic"><use href="#i-sun"/></svg><span data-i18n="nav.light"></span></a>
+        <a href="#settings" data-page="settings"><svg class="ic"><use href="#i-settings"/></svg><span data-i18n="nav.settings"></span></a>
+      </nav>
     </div>
   </header>
 
-  <main class="home">
-    <section class="intro">
-      <h1 data-i18n="hero.title">Tools for greenhouse environment analysis</h1>
-      <p class="lead" data-i18n-html="hero.lead"></p>
-      <p class="byline" data-i18n="hero.by"></p>
-    </section>
-
-    <div class="tools">
-      <a class="panel tool" href="psychromol/">
-        <div class="art" aria-hidden="true">
+  <main>
+    <!-- ============ HOME: choose Air or Light ============ -->
+    <section id="page-home" class="page" hidden>
+      <div class="home-intro">
+        <h1 data-i18n="home.title"></h1>
+        <p data-i18n="home.lead"></p>
+      </div>
+      <div class="mods">
+        <a class="panel mod" href="#chart">
+          <div class="art" aria-hidden="true">
           <svg viewBox="0 0 320 168" preserveAspectRatio="xMidYMid meet">
             <g class="grid"><path d="M40 0V168"/><path d="M80 0V168"/><path d="M120 0V168"/><path d="M160 0V168"/><path d="M200 0V168"/><path d="M240 0V168"/><path d="M280 0V168"/><path d="M0 42H320"/><path d="M0 84H320"/><path d="M0 126H320"/></g>
             <g class="rh"><path d="M0.0 163.8L16.0 163.1L32.0 162.4L48.0 161.6L64.0 160.6L80.0 159.5L96.0 158.3L112.0 157.0L128.0 155.5L144.0 153.8L160.0 151.8L176.0 149.7L192.0 147.4L208.0 144.7L224.0 141.8L240.0 138.6L256.0 135.0L272.0 131.0L288.0 126.6L304.0 121.8L320.0 116.5"/><path d="M0.0 159.6L16.0 158.3L32.0 156.8L48.0 155.1L64.0 153.2L80.0 151.0L96.0 148.6L112.0 145.9L128.0 142.8L144.0 139.4L160.0 135.5L176.0 131.3L192.0 126.5L208.0 121.1L224.0 115.2L240.0 108.6L256.0 101.3L272.0 93.2L288.0 84.3L304.0 74.4L320.0 63.4"/><path d="M0.0 155.3L16.0 153.4L32.0 151.1L48.0 148.6L64.0 145.7L80.0 142.5L96.0 138.8L112.0 134.7L128.0 130.1L144.0 124.9L160.0 119.1L176.0 112.6L192.0 105.3L208.0 97.2L224.0 88.2L240.0 78.2L256.0 67.0L272.0 54.6L288.0 40.9L304.0 25.6L320.0 8.8"/><path d="M0.0 151.1L16.0 148.5L32.0 145.5L48.0 142.1L64.0 138.2L80.0 133.9L96.0 129.0L112.0 123.5L128.0 117.3L144.0 110.3L160.0 102.5L176.0 93.7L192.0 83.9L208.0 73.0L224.0 60.8L240.0 47.2L256.0 32.0L272.0 15.2"/></g>
@@ -48,25 +78,18 @@
             <circle class="now" cx="256.0" cy="84.2" r="6"/>
           </svg>
         </div>
-        <div class="body">
-          <h2>PsychroMol</h2>
-          <p class="kind" data-i18n="pm.kind">Psychrometric chart</p>
-          <p class="desc" data-i18n="pm.desc"></p>
-          <ul class="facts">
-            <li data-i18n="pm.f1"></li><li data-i18n="pm.f2"></li><li data-i18n="pm.f3"></li>
-          </ul>
-        </div>
-        <div class="foot">
-          <span class="chapter" data-i18n="pm.ch"></span>
-          <span class="cta"><span data-i18n="pm.open"></span><svg class="ic"><use href="#i-next"/></svg></span>
-        </div>
-      </a>
-
-      <a class="panel tool" href="light/">
-        <div class="art" aria-hidden="true">
+          <div class="body">
+            <div class="mod-title"><span class="badge"><svg class="ic"><use href="#i-air"/></svg></span><div><h2 data-i18n="mod.air"></h2><p class="kind" data-i18n="home.airKind"></p></div></div>
+            <p class="desc" data-i18n="home.airDesc"></p>
+            <ul class="facts"><li data-i18n="home.airF1"></li><li data-i18n="home.airF2"></li><li data-i18n="home.airF3"></li></ul>
+          </div>
+          <div class="foot"><span class="cta"><span data-i18n="home.openAir"></span><svg class="ic"><use href="#i-next"/></svg></span></div>
+        </a>
+        <a class="panel mod" href="#light">
+          <div class="art" aria-hidden="true">
           <svg viewBox="0 0 320 168" preserveAspectRatio="xMidYMid meet">
             <defs>
-              <linearGradient id="vis" x1="0" x2="1" y1="0" y2="0">
+              <linearGradient id="home-vis" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stop-color="#3a1a5c"/><stop offset=".11" stop-color="#6a00d8"/>
                 <stop offset=".2" stop-color="#1a3cff"/><stop offset=".3" stop-color="#00b4ff"/>
                 <stop offset=".36" stop-color="#00e08c"/><stop offset=".46" stop-color="#9ee000"/>
@@ -80,25 +103,410 @@
             <path class="spec" d="M0 168L0.0 162.0L2.1 162.0L4.3 162.0L6.4 162.0L8.5 162.0L10.7 161.9L12.8 162.0L14.9 162.0L17.1 162.0L19.2 161.8L21.3 161.9L23.5 162.0L25.6 162.0L27.7 162.0L29.9 162.0L32.0 162.0L34.1 162.0L36.3 162.0L38.4 162.0L40.5 161.9L42.7 162.0L44.8 161.9L46.9 161.8L49.1 161.7L51.2 161.4L53.3 161.0L55.5 160.4L57.6 159.3L59.7 157.9L61.9 155.6L64.0 152.4L66.1 148.4L68.3 144.5L70.4 142.3L72.5 143.0L74.7 145.9L76.8 149.3L78.9 151.8L81.1 153.5L83.2 155.2L85.3 156.4L87.5 157.4L89.6 158.0L91.7 158.1L93.9 158.0L96.0 157.9L98.1 157.4L100.3 156.8L102.4 156.0L104.5 155.0L106.7 154.1L108.8 153.3L110.9 152.5L113.1 151.7L115.2 151.0L117.3 150.6L119.5 150.1L121.6 149.8L123.7 149.5L125.9 149.1L128.0 148.8L130.1 148.8L132.3 148.5L134.4 148.2L136.5 148.0L138.7 147.7L140.8 147.4L142.9 147.3L145.1 147.1L147.2 146.8L149.3 146.3L151.5 146.1L153.6 145.8L155.7 145.7L157.9 145.4L160.0 145.2L162.1 145.1L164.3 144.8L166.4 144.8L168.5 144.7L170.7 144.9L172.8 145.0L174.9 144.9L177.1 145.0L179.2 145.1L181.3 145.2L183.5 145.3L185.6 145.4L187.7 145.5L189.9 145.3L192.0 144.8L194.1 144.0L196.3 142.9L198.4 141.2L200.5 138.8L202.7 135.2L204.8 130.1L206.9 122.8L209.1 112.4L211.2 98.4L213.3 81.0L215.5 60.2L217.6 37.1L219.7 16.3L221.9 10.6L224.0 27.5L226.1 60.9L228.3 96.6L230.4 122.6L232.5 138.3L234.7 147.3L236.8 152.2L238.9 155.3L241.1 157.1L243.2 158.1L245.3 158.8L247.5 159.4L249.6 160.0L251.7 160.2L253.9 160.2L256.0 160.7L258.1 160.9L260.3 160.9L262.4 161.1L264.5 161.2L266.7 161.4L268.8 161.5L270.9 161.2L273.1 161.4L275.2 161.5L277.3 161.5L279.5 161.5L281.6 161.5L283.7 161.7L285.9 161.8L288.0 161.9L290.1 161.7L292.3 162.0L294.4 162.0L296.5 162.0L298.7 161.7L300.8 162.0L302.9 162.0L305.1 161.8L307.2 161.8L309.3 161.9L311.5 161.9L313.6 161.9L315.7 161.8L317.9 161.9L320.0 162.0L320 168Z"/>
           </svg>
         </div>
-        <div class="body">
-          <h2 data-i18n="lt.name">Light Unit Converter</h2>
-          <p class="kind">lux · PPFD · W·m⁻²</p>
-          <p class="desc" data-i18n="lt.desc"></p>
-          <ul class="facts">
-            <li data-i18n="lt.f1"></li><li data-i18n="lt.f2"></li><li data-i18n="lt.f3"></li>
-          </ul>
-        </div>
-        <div class="foot">
-          <span class="chapter" data-i18n="lt.ch"></span>
-          <span class="cta"><span data-i18n="lt.open"></span><svg class="ic"><use href="#i-next"/></svg></span>
-        </div>
-      </a>
+          <div class="body">
+            <div class="mod-title"><span class="badge"><svg class="ic"><use href="#i-sun"/></svg></span><div><h2 data-i18n="mod.light"></h2><p class="kind" data-i18n="home.lightKind"></p></div></div>
+            <p class="desc" data-i18n="home.lightDesc"></p>
+            <ul class="facts"><li data-i18n="home.lightF1"></li><li data-i18n="home.lightF2"></li><li data-i18n="home.lightF3"></li></ul>
+          </div>
+          <div class="foot"><span class="cta"><span data-i18n="home.openLight"></span><svg class="ic"><use href="#i-next"/></svg></span></div>
+        </a>
+      </div>
+      <footer class="home-foot">
+        <p data-i18n="home.by"></p>
+        <p data-i18n="home.privacy"></p>
+      </footer>
+    </section>
+
+    <div class="empty" id="empty" hidden>
+      <h2 data-i18n="empty.title"></h2>
+      <div class="row"><button class="primary" data-action="demo"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="btn.demo"></span></button><a class="btn" href="#settings"><svg class="ic"><use href="#i-settings"/></svg><span data-i18n="btn.mydata"></span></a></div>
     </div>
 
-    <footer class="site-foot">
-      <p data-i18n="foot.privacy"></p>
-      <p><span data-i18n="foot.more"></span> <a href="https://app.kodejarwo.com/">app.kodejarwo.com<svg class="ic"><use href="#i-ext"/></svg></a></p>
+    <!-- ============ AIR: CHART ============ -->
+    <section id="page-chart" class="page" hidden>
+      <div class="dash">
+        <div class="now-col" aria-live="polite">
+          <section class="panel now">
+            <div class="now-head">
+              <output id="time-label">–</output>
+            </div>
+            <div id="verdict" class="verdict"></div>
+            <div class="kpis" id="kpis"></div>
+          </section>
+          <section class="panel decide">
+            <div class="side-head">
+              <h2 class="sec" data-i18n="dss.title"></h2>
+              <span class="side-links">
+                <a href="#tools" id="to-tools" class="icon-link" data-i18n-attr="aria-label:dss.toTools"><svg class="ic"><use href="#i-calc"/></svg></a>
+                <a href="#settings/texts" class="icon-link" data-i18n-attr="aria-label:dss.edit"><svg class="ic"><use href="#i-edit"/></svg></a>
+              </span>
+            </div>
+            <div id="dss-panel"></div>
+          </section>
+        </div>
+
+        <section class="panel hours-card" data-i18n-attr="aria-label:tl.strip">
+          <div class="timeline">
+            <button id="play" class="icon-btn" data-i18n-attr="aria-label:tl.play"><svg class="ic"><use href="#i-play"/></svg></button>
+            <button id="prev" class="icon-btn" data-i18n-attr="aria-label:tl.prev"><svg class="ic"><use href="#i-prev"/></svg></button>
+            <input id="slider" type="range" min="0" max="0" value="0" data-i18n-attr="aria-label:tl.hour">
+            <button id="next" class="icon-btn" data-i18n-attr="aria-label:tl.next"><svg class="ic"><use href="#i-next"/></svg></button>
+          </div>
+          <div class="hours" id="strip"></div>
+        </section>
+
+        <div class="panel chart-card">
+          <div class="toolbar">
+            <div class="seg" role="group" data-i18n-attr="aria-label:chart.diagram">
+              <button id="view-psy" aria-pressed="true"><img src="icon/type-psychrometric.png" alt=""><span data-i18n="chart.psy"></span></button>
+              <button id="view-mollier" aria-pressed="false"><img src="icon/type-mollier.png" alt=""><span data-i18n="chart.mollier"></span></button>
+            </div>
+            <div class="toolbar-right">
+              <button id="fit" class="btn-sm icon-only" data-i18n-attr="aria-label:chart.fit"><svg class="ic"><use href="#i-fit"/></svg></button>
+              <button id="reset-range" class="btn-sm icon-only" data-i18n-attr="aria-label:chart.full"><svg class="ic"><use href="#i-expand"/></svg></button>
+              <button id="dl-png" class="btn-sm"><svg class="ic"><use href="#i-download"/></svg>PNG</button>
+              <button id="dl-svg" class="btn-sm"><svg class="ic"><use href="#i-download"/></svg>SVG</button>
+            </div>
+          </div>
+          <svg id="chart" role="img" data-i18n-attr="aria-label:chart.aria"></svg>
+          <div class="legend">
+            <span><i class="key zone"></i><span data-i18n="legend.zone"></span></span>
+            <span><i class="key dot cur"></i><span data-i18n="legend.cur"></span></span>
+            <span><i class="key dash corr"></i><span data-i18n="legend.corr"></span></span>
+            <span><i class="key line a-heating"></i><span data-i18n="act.heating"></span></span>
+            <span><i class="key line a-fogging"></i><span data-i18n="act.fogging"></span></span>
+            <span><i class="key line a-ventilation"></i><span data-i18n="act.ventilation"></span></span>
+            <span><i class="key line a-dehumidification hatch"></i><span data-i18n="act.dehumidification"></span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TIME SERIES + RAW DATA ============ -->
+    <section id="page-series" class="page" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="sec" data-i18n="series.title"></h2>
+        </div>
+        <div id="series"></div>
+        <div class="legend">
+          <span><i class="key line ink"></i><span data-i18n="legend.measured"></span></span>
+          <span><i class="key zone"></i><span data-i18n="legend.band"></span></span>
+          <span><i class="key dash risk"></i><span data-i18n="legend.thr"></span></span>
+          <span><i class="key cell a-heating"></i><b data-i18n="letter.heating"></b> <span data-i18n="act.heating"></span></span>
+          <span><i class="key cell a-fogging"></i><b data-i18n="letter.fogging"></b> <span data-i18n="act.fogging"></span></span>
+          <span><i class="key cell a-ventilation"></i><b data-i18n="letter.ventilation"></b> <span data-i18n="act.ventilation"></span></span>
+          <span><i class="key cell a-dehumidification hatch"></i><b data-i18n="letter.dehumidification"></b> <span data-i18n="act.dehumidification"></span></span>
+          <span><i class="key cell none"></i><span data-i18n="legend.none"></span></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head row">
+          <h2 class="sec" data-i18n="raw.title"></h2>
+          <button id="export" class="btn-sm"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+        </div>
+        <div class="table-wrap"><table id="raw-table"></table></div>
+        <button id="raw-more" class="btn-sm" hidden data-i18n="raw.more"></button>
+      </div>
+    </section>
+
+    <!-- ============ TOOLS: general psychrometric calculator ============ -->
+    <section id="page-tools" class="page" hidden>
+      <div class="report-head" id="report-head">
+        <h1 id="report-title"></h1>
+        <p class="muted" id="report-meta"></p>
+      </div>
+      <div class="chart-layout">
+        <div class="card chart-card">
+          <div class="toolbar">
+            <div class="seg" role="group" data-i18n-attr="aria-label:chart.diagram">
+              <button id="tview-psy" aria-pressed="true"><img src="icon/type-psychrometric.png" alt=""><span data-i18n="chart.psy"></span></button>
+              <button id="tview-mollier" aria-pressed="false"><img src="icon/type-mollier.png" alt=""><span data-i18n="chart.mollier"></span></button>
+            </div>
+            <div class="toolbar-right">
+              <button id="tfit" class="btn-sm icon-only" data-i18n-attr="aria-label:tools.fit"><svg class="ic"><use href="#i-fit"/></svg></button>
+              <button id="treset-range" class="btn-sm icon-only" data-i18n-attr="aria-label:chart.full"><svg class="ic"><use href="#i-expand"/></svg></button>
+              <button id="tdl-png" class="btn-sm"><svg class="ic"><use href="#i-download"/></svg>PNG</button>
+              <button id="tdl-svg" class="btn-sm"><svg class="ic"><use href="#i-download"/></svg>SVG</button>
+            </div>
+          </div>
+          <svg id="tchart" role="img" data-i18n-attr="aria-label:tools.chartAria"></svg>
+        </div>
+
+        <aside class="card side">
+          <div class="side-inner">
+            <div class="seg seg-wide tabs-side" role="tablist">
+              <button role="tab" data-ttab="calc" aria-selected="true" data-i18n="tools.tabCalc"></button>
+              <button role="tab" data-ttab="lines" aria-selected="false" data-i18n="tools.lines"></button>
+            </div>
+            <div data-tpane="calc">
+            <h2 class="sec" data-i18n="tools.project"></h2>
+            <div class="proj-row">
+              <select id="proj-select" data-i18n-attr="aria-label:tools.openProject"></select>
+              <button id="proj-new" class="btn-sm icon-only" data-i18n-attr="aria-label:tools.new"><svg class="ic"><use href="#i-plus"/></svg></button>
+              <button id="proj-del" class="btn-sm icon-only danger" data-i18n-attr="aria-label:tools.delete"><svg class="ic"><use href="#i-trash"/></svg></button>
+            </div>
+            <label><span data-i18n="tools.projName"></span> <input id="proj-name"></label>
+            <div class="row">
+              <button id="proj-export" class="btn-sm"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="tools.export"></span></button>
+              <label class="btn btn-sm file-btn"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="tools.import"></span><input id="proj-import" type="file" accept=".json"></label>
+              <button id="proj-pdf" class="btn-sm primary"><svg class="ic"><use href="#i-doc"/></svg>PDF</button>
+            </div>
+
+            <h2 class="sec sep" data-i18n="tools.gh"></h2>
+            <label class="inline"><input type="checkbox" id="gh-show"> <span data-i18n="tools.ghShow"></span></label>
+            <div class="gh-hour">
+              <button id="gh-prev" class="btn-sm" data-i18n-attr="aria-label:tl.prev"><svg class="ic"><use href="#i-prev"/></svg></button>
+              <span id="gh-label"></span>
+              <button id="gh-next" class="btn-sm" data-i18n-attr="aria-label:tl.next"><svg class="ic"><use href="#i-next"/></svg></button>
+            </div>
+            <button id="gh-add" class="btn"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="tools.ghAdd"></span></button>
+
+            <h2 class="sec sep" data-i18n="tools.find"></h2>
+            <div class="find">
+              <select id="find-k1"></select><input id="find-v1" type="number" step="any">
+              <select id="find-k2"></select><input id="find-v2" type="number" step="any">
+            </div>
+            <div class="row"><input id="find-label" class="lbl-in" data-i18n-attr="placeholder:tools.label"><button id="find-add" class="primary"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="tools.addPoint"></span></button></div>
+            <p id="find-status" class="status"></p>
+
+            <h2 class="sec sep" data-i18n="tools.process"></h2>
+            <div class="fields-proc">
+              <label><span data-i18n="tools.from"></span> <select id="proc-a"></select></label>
+              <label><span data-i18n="tools.to"></span> <select id="proc-b"></select></label>
+              <label><span data-i18n="tools.flow"></span> <input id="proc-flow" type="number" min="0" step="any" value="1000"></label>
+            </div>
+            <button id="proc-add" class="btn"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="tools.addProcess"></span></button>
+
+            <h2 class="sec sep" data-i18n="tools.mix"></h2>
+            <div class="fields-proc">
+              <label><span data-i18n="tools.streamA"></span> <select id="mix-a"></select></label>
+              <label><span data-i18n="tools.flowA"></span> <input id="mix-qa" type="number" min="0" step="any" value="1000"></label>
+              <label><span data-i18n="tools.streamB"></span> <select id="mix-b"></select></label>
+              <label><span data-i18n="tools.flowB"></span> <input id="mix-qb" type="number" min="0" step="any" value="1000"></label>
+            </div>
+            <button id="mix-add" class="btn"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="tools.addMix"></span></button>
+            </div>
+            <div data-tpane="lines" hidden>
+              <div id="lines-fields" class="lines"></div>
+              <button id="lines-reset" class="btn-sm"><span data-i18n="tools.linesReset"></span></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="card">
+        <h2 class="sec" data-i18n="tools.points"></h2>
+        <div class="table-wrap"><table id="points-table" class="calc"></table></div>
+      </div>
+      <div class="card">
+        <h2 class="sec" data-i18n="tools.processes"></h2>
+        <div class="table-wrap"><table id="procs-table" class="calc"></table></div>
+      </div>
+    </section>
+
+    <!-- ============ LIGHT (spectrum-based light unit converter) ============ -->
+    <section id="page-light" class="page" hidden>
+      <div class="lc">
+    <div class="lt-side">
+      <section class="panel source">
+        <h2 class="sec"><label for="source" data-i18n="lt.source"></label></h2>
+        <select id="source"></select>
+        <div class="hero">
+          <div class="k" data-i18n="lt.hero"></div>
+          <div class="v num"><output id="hero">–</output><small>µmol·m⁻²·s⁻¹</small></div>
+        </div>
+      </section>
+
+      <section class="panel convert" aria-labelledby="conv-title">
+        <h2 class="sec" id="conv-title" data-i18n="lt.convert"></h2>
+        <div class="field">
+          <label for="in-lux"><span data-i18n="lt.q.lux"></span></label>
+          <div class="unit-input"><input id="in-lux" data-unit="lux" type="number" inputmode="decimal" min="0" step="any"><span class="unit">lux</span></div>
+        </div>
+        <div class="field">
+          <label for="in-ppfd"><span data-i18n="lt.q.ppfd"></span></label>
+          <div class="unit-input"><input id="in-ppfd" data-unit="ppfd" type="number" inputmode="decimal" min="0" step="any"><span class="unit">µmol·m⁻²·s⁻¹</span></div>
+        </div>
+        <div class="field">
+          <label for="in-wm2"><span data-i18n="lt.q.wm2"></span></label>
+          <div class="unit-input"><input id="in-wm2" data-unit="wm2" type="number" inputmode="decimal" min="0" step="any"><span class="unit">W·m⁻²</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel spectrum" aria-labelledby="spec-title">
+      <div class="panel-head">
+        <h2 class="sec" id="spec-title" data-i18n="lt.spec"></h2>
+        <span class="lt-key"><i class="sw par"></i><span data-i18n="lt.par"></span></span>
+      </div>
+      <div id="spec" class="spec-box" role="img" data-i18n-attr="aria-label:spec.aria"></div>
+    </section>
+
+    <section class="panel factors" aria-labelledby="fac-title">
+      <h2 class="sec" id="fac-title" data-i18n="lt.factors"></h2>
+      <div class="fac-grid" id="factors"></div>
+    </section>
+
+    <details class="panel table-panel" id="table-panel">
+      <summary>
+        <svg class="ic chev"><use href="#i-chevron-down"/></svg>
+        <span class="sum-title" data-i18n="lt.table"></span>
+      </summary>
+      <div class="table-tools">
+        <button class="btn-sm" id="dl-csv"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="table">
+          <thead><tr>
+            <th data-i18n-html="lt.th.nm"></th><th data-i18n-html="lt.th.mw"></th><th data-i18n-html="lt.th.w"></th>
+            <th data-i18n-html="lt.th.v"></th><th data-i18n-html="lt.th.lux"></th><th data-i18n-html="lt.th.ppfd"></th><th data-i18n-html="lt.th.wm2"></th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </details>
+
+    <footer class="method">
+      <p><svg class="ic"><use href="#i-info"/></svg><span data-i18n-html="lt.method"></span></p>
     </footer>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="page-settings" class="page settings" hidden>
+      <div class="card" id="set-data" data-mod-only="air">
+        <h2 class="sec" data-i18n="src.title"></h2>
+        <div class="seg seg-wide" role="radiogroup" data-i18n-attr="aria-label:src.title">
+          <button data-source="demo" role="radio" data-i18n="src.demo"></button>
+          <button data-source="file" role="radio" data-i18n="src.file"></button>
+          <button data-source="api" role="radio" data-i18n="src.api"></button>
+        </div>
+
+        <div data-pane="demo">
+          <div class="seg seg-wide" role="radiogroup" data-i18n-attr="aria-label:demo.pick">
+            <button data-demo="aehobak" role="radio" data-i18n="demo.aehobak"></button>
+            <button data-demo="tomato" role="radio" data-i18n="demo.tomato"></button>
+          </div>
+        </div>
+
+        <div data-pane="file">
+          <label class="drop" id="drop-file"><input type="file" id="file-input" accept=".csv,.json"><span><span data-i18n="data.drop"></span> <u data-i18n="data.browse"></u></span></label>
+        </div>
+
+        <div data-pane="api">
+          <div class="fields-api">
+            <label class="span2"><span data-i18n="data.url"></span> <input id="api-url" type="url" placeholder="http://192.168.0.104:5000/api/custom.json"></label>
+            <label><span data-i18n="data.interval"></span>
+              <span class="interval"><input id="api-interval" type="number" min="1" step="1"><select id="api-unit" data-i18n-attr="aria-label:data.unit"><option value="s" data-i18n="unit.s"></option><option value="min" data-i18n="unit.min"></option><option value="h" data-i18n="unit.h"></option></select></span></label>
+          </div>
+          <div class="row"><button id="api-test" class="btn"><svg class="ic"><use href="#i-link"/></svg><span data-i18n="src.test"></span></button><button id="api-toggle" class="primary" data-i18n="data.start"></button></div>
+        </div>
+
+        <div data-pane="file api" class="mapping">
+          <h3 data-i18n="map.title"></h3>
+          <div class="fields-map">
+            <label data-pane="api"><span data-i18n="map.path"></span> <input id="map-path" placeholder="data" list="field-list"></label>
+            <label><span data-i18n="map.time"></span> <input id="map-time" data-map="time" placeholder="timestamp" list="field-list"></label>
+            <label><span data-i18n="map.t"></span> <input id="map-t" data-map="t" placeholder="temperature" list="field-list"></label>
+            <label><span data-i18n="map.hum"></span> <input id="map-hum" data-map="hum" placeholder="humidity" list="field-list"></label>
+            <label><span data-i18n="map.humType"></span>
+              <select id="map-humtype"><option value="rh" data-i18n="hum.rh"></option><option value="w_gkg" data-i18n="hum.w_gkg"></option><option value="w_kgkg" data-i18n="hum.w_kgkg"></option><option value="tdp" data-i18n="hum.tdp"></option><option value="vpd" data-i18n="hum.vpd"></option></select></label>
+            <label><span data-i18n="map.outT"></span> <input id="map-outT" data-map="outT" placeholder="out_tdb" list="field-list"></label>
+            <label><span data-i18n="map.outRh"></span> <input id="map-outRh" data-map="outRh" placeholder="out_rh" list="field-list"></label>
+          </div>
+          <datalist id="field-list"></datalist>
+          <pre id="preview" class="preview" hidden></pre>
+        </div>
+        <h3 data-i18n="span.title"></h3>
+        <div class="seg seg-wide" role="radiogroup" data-i18n-attr="aria-label:span.title">
+          <button data-span="day" role="radio" data-i18n="span.day"></button>
+          <button data-span="all" role="radio" data-i18n="span.all"></button>
+        </div>
+        <p id="src-status" class="status"></p>
+        <div id="storage" class="storage row" hidden>
+          <span id="storage-info" class="muted"></span>
+          <button id="clear-store" class="btn-sm danger"><svg class="ic"><use href="#i-trash"/></svg><span data-i18n="store.clear"></span></button>
+        </div>
+      </div>
+
+      <details class="card" id="set-texts" data-mod-only="air">
+        <summary><h2 data-i18n="texts.title"></h2></summary>
+        <div id="texts-fields" class="texts"></div>
+        <button id="texts-reset" class="btn-sm"><span data-i18n="texts.reset"></span></button>
+      </details>
+
+      <details class="card" data-mod-only="air">
+        <summary><h2 data-i18n="set.general"></h2></summary>
+        <div class="fields3">
+          <label><span data-i18n="set.alt"></span> <input id="altitude" type="number" step="1"></label>
+        </div>
+        <p class="muted" id="pressure-note"></p>
+        <h3 data-i18n="set.gh"></h3>
+        <div class="fields3">
+          <label><span data-i18n="set.len"></span> <input id="gh-l" type="number" min="0" step="0.1"></label>
+          <label><span data-i18n="set.wid"></span> <input id="gh-w" type="number" min="0" step="0.1"></label>
+          <label><span data-i18n="set.hgt"></span> <input id="gh-h" type="number" min="0" step="0.1"></label>
+        </div>
+        <p class="muted" id="gh-vol"></p>
+        <h3 data-i18n="set.act"></h3>
+        <div class="checks">
+          <label><input type="checkbox" data-act="heating"> <i class="key line a-heating"></i> <span data-i18n="set.heat"></span></label>
+          <label><input type="checkbox" data-act="fogging"> <i class="key line a-fogging"></i> <span data-i18n="set.fog"></span></label>
+          <label><input type="checkbox" data-act="ventilation"> <i class="key line a-ventilation"></i> <span data-i18n="set.vent"></span></label>
+          <label><input type="checkbox" data-act="dehumidification"> <i class="key line a-dehumidification hatch"></i> <span data-i18n="set.dehum"></span></label>
+        </div>
+      </details>
+
+      <details class="card" data-mod-only="air">
+        <summary><h2 data-i18n="set.zoneDss"></h2></summary>
+        <label class="crop-pick"><span data-i18n="set.crop"></span>
+          <select id="crop">
+            <option value="aehobak" data-i18n="crop.aehobak"></option>
+            <option value="tomato" data-i18n="crop.tomato"></option>
+          </select></label>
+        <div class="fields2">
+          <label><span data-i18n="set.ttol"></span> <input id="ttol" type="number" step="0.5" min="0"></label>
+          <label><span data-i18n="set.vtol"></span> <input id="vtol" type="number" step="0.05" min="0"></label>
+          <label><span data-i18n="set.vmin"></span> <input id="vmin" type="number" step="0.05" min="0"></label>
+          <label><span data-i18n="set.cm"></span> <input id="cm" type="number" step="0.5" min="0"></label>
+          <label>ΔT_ref (°C) <input id="tref" type="number" step="0.1" min="0.1"></label>
+          <label>ΔW_ref (g/kg) <input id="wref" type="number" step="0.05" min="0.05"></label>
+          <label><span data-i18n="set.cos"></span> <input id="cosmin" type="number" step="0.01" min="0" max="1"></label>
+        </div>
+        <h3 data-i18n="set.base"></h3>
+        <div class="fields2">
+          <label><span data-i18n="set.rhHi"></span> <input id="rh-hi" type="number" step="1"></label>
+          <label><span data-i18n="set.rhLo"></span> <input id="rh-lo" type="number" step="1"></label>
+        </div>
+        <label class="inline"><input id="use-zone-t" type="checkbox"> <span data-i18n="set.useZoneT"></span></label>
+        <h3 data-i18n="set.axes"></h3>
+        <div class="fields3">
+          <label><span data-i18n="set.tmin"></span> <input id="r-tmin" type="number" step="1"></label>
+          <label><span data-i18n="set.tmax"></span> <input id="r-tmax" type="number" step="1"></label>
+          <label><span data-i18n="set.wmax"></span> <input id="r-wmax" type="number" step="1" min="1"></label>
+        </div>
+      </details>
+
+      <details class="card prose" data-mod-only="air">
+        <summary><h2 data-i18n="about.title"></h2></summary>
+        <div data-i18n-html="about.body"></div>
+      </details>
+
+      <div class="card" id="set-lang">
+        <div class="fields3">
+          <label><span data-i18n="lang.label"></span> <select id="lang"><option value="en">English</option><option value="ko">한국어</option></select></label>
+        </div>
+      </div>
+
+      <div class="row" data-mod-only="air">
+        <button id="reset" class="btn danger"><span data-i18n="set.reset"></span></button>
+      </div>
+    </section>
   </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
 </body>
 </html>

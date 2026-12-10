@@ -12,6 +12,7 @@ import { initTools, render as renderTools, relabel as relabelTools, addHour } fr
 import { drawSeries } from "./series.js";
 import { loadRows, saveRows, replaceRows, clearRows, usage } from "./store.js";
 import { t, tDefault, setLang, setCustom, applyStatic, EDITABLE } from "./i18n.js";
+import { renderLight } from "./light-ui.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "psychromol-settings-v3"; // v3: literature-based zone defaults
@@ -32,6 +33,7 @@ let tableRows = TABLE_STEP;
 const DEFAULTS = {
   view: "psy",
   lang: "en",
+  mod: "air", // last module used ("air" | "light"); Settings shows that module's settings
   source: "demo", // exactly one of SOURCES; sources are never combined
   demo: "aehobak", // key of DEMOS
   crop: "aehobak", // key of PROFILES (the demo sets it; user picks it for file/API)
@@ -167,14 +169,20 @@ function recompute() {
     : data.series.map((row) => ({ row, zone: null, rec: null, outside: null, alarm: null }));
 }
 
-// ---------- routing: #chart, #series, #settings[/texts] ----------
+// ---------- routing ----------
+// The platform has two modules: Air (#chart, #series, #tools) and Light (#light).
+// #home (also an empty hash) lets the user choose; #settings[/texts] is shared.
 
-const PAGES = ["chart", "series", "tools", "settings"];
-const currentPage = () => { const p = location.hash.slice(1).split("/")[0]; return PAGES.includes(p) ? p : "chart"; };
+const PAGES = ["home", "chart", "series", "tools", "light", "settings"];
+const MODULE = { chart: "air", series: "air", tools: "air", light: "light" };
+const currentPage = () => { const p = location.hash.slice(1).split("/")[0]; return PAGES.includes(p) ? p : "home"; };
 function route() {
   const page = currentPage();
+  if (MODULE[page] && cfg.mod !== MODULE[page]) { cfg.mod = MODULE[page]; save(); }
+  document.body.dataset.mod = page === "home" ? "home" : cfg.mod;
   PAGES.forEach((p) => { $(`page-${p}`).hidden = p !== page; });
   document.querySelectorAll("[data-page]").forEach((a) => { if (a.dataset.page === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("[data-mod-link]").forEach((a) => { if (page !== "home" && a.dataset.modLink === cfg.mod) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
   const sub = location.hash.split("/")[1];
   if (!(page === "settings" && sub)) window.scrollTo(0, 0);
   if (page === "settings" && sub) { const el = $(`set-${sub}`); if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } }
@@ -189,6 +197,7 @@ function renderPage(page = currentPage()) {
   if (page === "series") { drawSeries($("series"), data.results, { onPick: openHour, tooltip }); renderTable(); }
   if (page === "settings") renderSource();
   if (page === "tools") renderTools();
+  if (page === "light") renderLight();
 }
 function openHour(i) {
   if (i < 0) return;
@@ -726,6 +735,7 @@ bindTexts();
 bindChart();
 syncSettings();
 window.addEventListener("hashchange", route);
+if (["home", "light"].includes(currentPage())) route(); // these pages need no greenhouse data: show them before the demo loads
 let resizeT;
 window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => renderPage(), 120); });
 await loadProfile();

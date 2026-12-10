@@ -1,5 +1,5 @@
 // Spectrum-based conversion between illuminance, PPFD and irradiance.
-// Pure functions (no DOM), used by the page and by tests/light.test.mjs.
+// Pure functions (no DOM), used by js/light-ui.js and tests/light.test.mjs.
 // Same equations and constants as the original converter (thesis Chapter 2, Eqs. 2.1–2.3):
 //   lux  = K_m · Σ E(λ)·V(λ)·Δλ              350–800 nm, K_m = 683 lm/W
 //   PPFD = Σ λ·E(λ)·Δλ / (h·c·N_A)            400–700 nm, 8.359e-3 µmol·s⁻¹ per W per nm of λ
