@@ -223,7 +223,7 @@ function renderChartPage() {
   drawMain();
   $("slider").max = Math.max(data.series.length - 1, 0);
   $("slider").value = data.index;
-  $("time-label").textContent = r ? `${dayLabel(r.row.time)} · ${r.row.time.slice(11)}` : "–";
+  $("time-label").textContent = r ? `${dayLabel(r.row.time)}, ${r.row.time.slice(11)}` : "–";
   $("view-psy").setAttribute("aria-pressed", cfg.view === "psy");
   $("view-mollier").setAttribute("aria-pressed", cfg.view === "mollier");
   renderDss(r);
@@ -244,7 +244,7 @@ function renderVerdict(r) {
   const risk = s.condMargin < RISK.condMargin || s.VPD / 1000 > RISK.vpdHigh;
   const cls = risk ? "risk" : rec.inZone ? "ok" : "warn";
   el.className = `verdict ${cls}`;
-  el.innerHTML = `${icon(cls === "ok" ? "check" : "alert")}<span>${esc(t(rec.inZone ? "verdict.in" : "verdict.out"))}${risk ? ` · ${esc(t("verdict.risk"))}` : ""}</span>`;
+  el.innerHTML = `${icon(cls === "ok" ? "check" : "alert")}<span>${esc(t(rec.inZone ? "verdict.in" : "verdict.out"))}${risk ? `, ${esc(t("verdict.risk"))}` : ""}</span>`;
 }
 
 function renderKpis(r) {
@@ -302,10 +302,15 @@ function renderDss(r) {
   else if (!rec.actions.length) action = `<div class="alert warn">${icon("info")}<span>${esc(t("dss.noAction"))}${outside ? "" : t("dss.noOutside")}</span></div>`;
   else {
     const head = rec.match === "pair" ? "dss.pair" : rec.match === "partial" ? "dss.partial" : "";
+    const ends = [
+      rec.match !== "pair" && [t("dss.endsK"), t("dss.endsV", { t: fmt(rec.end.t), w: fmt(rec.end.w * 1000, 2), vpd: fmt(rec.end.state.VPD / 1000, 2) })],
+      [t("dss.dhK"), `${fmt(rec.dh, 2)} kJ/kg`],
+      rec.energyMJ !== null && [t("dss.energyK"), `${fmt(rec.energyMJ, 2)} MJ`],
+    ].filter(Boolean);
     action = (head ? `<h3 class="act-head">${t(head)}</h3>` : "") + rec.actions.map((a) => `
       <div class="action">${chip(a)}
-        <div><strong>${esc(ACTION_LABEL[a])}</strong></div></div>`).join("") +
-      `<p class="ends">${esc(((rec.match === "pair" ? "" : t("dss.ends", { t: fmt(rec.end.t), w: fmt(rec.end.w * 1000, 2), vpd: fmt(rec.end.state.VPD / 1000, 2) })) + t("dss.dh", { dh: fmt(rec.dh, 2) }) + (rec.energyMJ !== null ? t("dss.energy", { e: fmt(rec.energyMJ, 2) }) : "")).replace(/^ · /, ""))}</p>`;
+        <div><strong>${esc(ACTION_LABEL[a])}</strong><p>${esc(t(`actd.${a}`))}</p></div></div>`).join("") +
+      `<dl class="ends">${ends.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
   }
 
   const alarmText = [alarm.rh && `RH ${t(`alarm.${alarm.rh}`)}`, alarm.t && `Tdb ${t(`alarm.${alarm.t}`)}`].filter(Boolean).join(", ");

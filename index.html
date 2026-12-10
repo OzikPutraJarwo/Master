@@ -79,11 +79,11 @@
           </svg>
         </div>
           <div class="body">
-            <div class="mod-title"><span class="badge"><svg class="ic"><use href="#i-air"/></svg></span><div><h2 data-i18n="mod.air"></h2><p class="kind" data-i18n="home.airKind"></p></div></div>
+            <h2><svg class="ic"><use href="#i-air"/></svg><span data-i18n="mod.air"></span></h2>
             <p class="desc" data-i18n="home.airDesc"></p>
             <ul class="facts"><li data-i18n="home.airF1"></li><li data-i18n="home.airF2"></li><li data-i18n="home.airF3"></li></ul>
+            <span class="cta" data-i18n="home.openAir"></span>
           </div>
-          <div class="foot"><span class="cta"><span data-i18n="home.openAir"></span><svg class="ic"><use href="#i-next"/></svg></span></div>
         </a>
         <a class="panel mod" href="#light">
           <div class="art" aria-hidden="true">
@@ -104,11 +104,11 @@
           </svg>
         </div>
           <div class="body">
-            <div class="mod-title"><span class="badge"><svg class="ic"><use href="#i-sun"/></svg></span><div><h2 data-i18n="mod.light"></h2><p class="kind" data-i18n="home.lightKind"></p></div></div>
+            <h2><svg class="ic"><use href="#i-sun"/></svg><span data-i18n="mod.light"></span></h2>
             <p class="desc" data-i18n="home.lightDesc"></p>
             <ul class="facts"><li data-i18n="home.lightF1"></li><li data-i18n="home.lightF2"></li><li data-i18n="home.lightF3"></li></ul>
+            <span class="cta" data-i18n="home.openLight"></span>
           </div>
-          <div class="foot"><span class="cta"><span data-i18n="home.openLight"></span><svg class="ic"><use href="#i-next"/></svg></span></div>
         </a>
       </div>
       <footer class="home-foot">
@@ -376,6 +376,7 @@
 
     <!-- ============ SETTINGS ============ -->
     <section id="page-settings" class="page settings" hidden>
+      <h1 class="page-title" data-i18n="nav.settings"></h1>
       <div class="card" id="set-data" data-mod-only="air">
         <h2 class="sec" data-i18n="src.title"></h2>
         <div class="seg seg-wide" role="radiogroup" data-i18n-attr="aria-label:src.title">
@@ -495,9 +496,8 @@
       </details>
 
       <div class="card" id="set-lang">
-        <div class="fields3">
-          <label><span data-i18n="lang.label"></span> <select id="lang"><option value="en">English</option><option value="ko">한국어</option></select></label>
-        </div>
+        <h2 class="sec"><label for="lang" data-i18n="lang.label"></label></h2>
+        <select id="lang"><option value="en">English</option><option value="ko">한국어</option></select>
       </div>
 
       <div class="row" data-mod-only="air">

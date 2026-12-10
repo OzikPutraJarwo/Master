@@ -17,7 +17,8 @@ const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "1
 await new Promise((ok) => setTimeout(ok, 800));
 const base = `http://127.0.0.1:${port}/`;
 
-const PAGES = ["home", "chart", "series", "tools", "light", "settings"];
+// settings twice: once after an Air page (full forms), once after Light (language only)
+const PAGES = ["home", "chart", "series", "tools", "settings", "light", "settings"];
 const issues = [];
 const browser = await chromium.launch();
 try {
@@ -37,7 +38,8 @@ try {
       await page.waitForTimeout(p === "chart" || p === "series" ? 2500 : 800); // demo load + worker
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (over > 1) issues.push(`${lang} ${width} #${p}: horizontal overflow ${over}px`);
-      await page.screenshot({ path: `${out}/${lang}-${width}-${p}.png` });
+      const mod = await page.evaluate(() => document.body.dataset.mod);
+      await page.screenshot({ path: `${out}/${lang}-${width}-${p}${p === "settings" ? `-${mod}` : ""}.png` });
     }
     await ctx.close();
   }
@@ -45,5 +47,5 @@ try {
   await browser.close();
   server.kill();
 }
-console.log(issues.length ? issues.join("\n") : `OK: ${PAGES.length} pages × 3 widths × 2 languages, no errors, no overflow (screenshots in ${out}/)`);
+console.log(issues.length ? issues.join("\n") : `OK: ${PAGES.length - 1} pages (settings in both modules) × 3 widths × 2 languages, no errors, no overflow (screenshots in ${out}/)`);
 process.exit(issues.length ? 1 : 0);

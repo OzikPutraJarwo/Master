@@ -48,7 +48,7 @@ export function drawSeries(el, results, { onPick, tooltip }) {
   }
 
   // Action strip: one cell per hour, colour + letter (secondary encoding).
-  const SH = 30;
+  const SH = 36;
   const wrap = d3.select(el).append("div").attr("class", "series-panel");
   wrap.append("div").attr("class", "series-title").text(t("series.action"));
   const strip = wrap.append("svg").attr("viewBox", `0 0 ${W} ${SH}`).attr("height", SH);
@@ -73,9 +73,11 @@ export function drawSeries(el, results, { onPick, tooltip }) {
     }
   } else rows.forEach((r) => {
     const cx = x(tx(r)) - step / 2 + 0.5;
-    const a = r.rec.inZone ? null : r.rec.actions[0];
-    parts.push(`<rect x="${cx.toFixed(1)}" y="4" width="${cw.toFixed(1)}" height="${SH - 8}" rx="2" fill="${fillOf(r)}"/>`);
-    if (a && cw >= 9) parts.push(`<text class="c-cell-lbl" x="${(cx + cw / 2).toFixed(1)}" y="${SH / 2 + 4}" text-anchor="middle">${r.rec.actions.map((k) => t(`letter.${k}`)).join("")}</text>`);
+    const acts = r.rec.inZone ? [] : r.rec.actions, a = acts[0];
+    // two actions: two colour bands, so the second action never disappears
+    if (acts.length > 1) acts.forEach((k, j) => parts.push(`<rect x="${(cx + j * cw / 2).toFixed(1)}" y="4" width="${(cw / 2).toFixed(1)}" height="${SH - 8}" fill="${k === "dehumidification" ? "url(#hatch-s)" : `var(--a-${k})`}"/>`));
+    else parts.push(`<rect x="${cx.toFixed(1)}" y="4" width="${cw.toFixed(1)}" height="${SH - 8}" rx="2" fill="${fillOf(r)}"/>`);
+    if (a && cw >= 8 * acts.length + 2) parts.push(`<text class="c-cell-lbl" x="${(cx + cw / 2).toFixed(1)}" y="${SH / 2 + 4}" text-anchor="middle">${r.rec.actions.map((k) => t(`letter.${k}`)).join("")}</text>`);
   });
   strip.append("g").html(parts.join(""));
 

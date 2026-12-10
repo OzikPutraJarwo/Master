@@ -23,7 +23,7 @@ Penamaan: di UI dan PPT baru, modul psikrometrik disebut **Air** (atau "Air modu
 Hash kosong juga membuka `#home` (sebelum 2026-12-10 hash kosong membuka Chart).
 
 - Judul "What do you want to check?" (KO "무엇을 확인하시겠어요?") dan satu baris penjelasan.
-- Dua kartu sama besar: **Air** (gambar chart psikrometrik kecil dengan zona dan panah, ikon angin, deskripsi, tiga label fakta, tombol "Open Air") dan **Light** (gambar spektrum LED, ikon matahari, tombol "Open Light").
+- Dua baris modul (`.mod`, sejak revisi 2026-12-10; bertumpuk di bawah 860 px): **Air** (gambar chart psikrometrik kecil dengan zona dan panah, judul dengan ikon angin, deskripsi, daftar tiga fakta, tombol "Open Air") dan **Light** (gambar spektrum LED, ikon matahari, tombol "Open Light"). Baris "kind" (teks bertitik tengah) dihapus.
 - Footer: nama Ozik dan prodi, catatan bahwa semua dihitung di browser.
 - Di halaman awal menu modul dan bar bawah HP disembunyikan.
 
@@ -49,5 +49,5 @@ const MODULE = { chart: "air", series: "air", tools: "air", light: "light" };
 
 1. Tambah halaman `<section id="page-xxx" class="page" hidden>` di `index.html` dan masukkan `"xxx"` ke `PAGES` dan `MODULE` di `app.js`.
 2. Tambah tombol di `.mod-switch` (`data-mod-link="xxx"`), tab di `.tabs` (`data-mod-tab="xxx"`), dan aturan CSS `body:not([data-mod="xxx"]) .tabs [data-mod-tab="xxx"] { display: none; }`.
-3. Tambah kartu di `#page-home` (grid `.mods` perlu 3 kolom).
+3. Tambah baris `.mod` di `#page-home` (`.mods` menumpuk baris, tidak perlu ubah grid).
 4. Semua teks lewat `js/i18n.js` (en + ko). Perbarui `DESIGN.md`, `CLAUDE.md`, dan file `knowledge/` ini.
