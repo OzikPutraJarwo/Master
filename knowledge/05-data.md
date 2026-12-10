@@ -40,7 +40,17 @@ Tomat jarang di zona karena malam Agustus di Muan sekitar 24 °C, jauh di atas t
 
 ## Profil tomat
 
-Perkiraan dari rentang yang sering dikutip untuk tomat greenhouse: siang 08–17 Tdb 24 °C / VPD 0,8 kPa, malam 19–06 Tdb 17 °C / VPD 0,5 kPa, jam 07 dan 18 titik tengahnya. Dengan toleransi default: siang 22,5–25,5 °C, VPD 0,3–1,3 kPa; malam 15,5–18,5 °C, VPD 0,3–1,0 kPa. Rujukan: Shamshiri dkk. 2018 (Int. Agrophysics 32:287–302, ulasan khusus tomat) dan Peet & Welles 2005. Angka persis dan DOI belum dicek ke sumber aslinya.
+Perkiraan dari rentang yang sering dikutip untuk tomat greenhouse: siang 08–17 Tdb 24 °C / VPD 0,8 kPa, malam 19–06 Tdb 17 °C / VPD 0,5 kPa, jam 07 dan 18 titik tengahnya. Dengan toleransi default: siang 22,5–25,5 °C, VPD 0,3–1,3 kPa; malam 15,5–18,5 °C, VPD 0,3–1,0 kPa. Rujukan: Shamshiri dkk. 2018 (Int. Agrophysics 32:287–302, doi:10.1515/intag-2017-0005, ulasan khusus tomat) dan Peet & Welles 2005 (CABI, hlm. 257–304, doi:10.1079/9780851993966.0257).
+
+Dicek ke teks lengkap Shamshiri dkk. 2018 (2026-12-10):
+
+| Nilai profil | Di ulasan | Status |
+|---|---|---|
+| Siang 22–26 °C (tengah 24) | Table 1: 22–25 °C fruit growth/fruit-set, 22–26 °C fruit addition (Sato 2000; Adams 2001); Jones 2013: siang 21–29,5 °C | cocok |
+| VPD 0,8 kPa, rentang 0,3–1,0 | hlm. 292: "Optimal VPD values are recommended in the range of 0.3 to 1.0 kPa"; Iraqi dkk. 1995: 0,8 kPa optimal siang dan malam | cocok |
+| Malam 17 °C (pita 15,5–18,5) | Table 1: 17–19 °C full harvest malam (Omafra 2005); 18,5–21 °C malam (Jones 2013). "15–19 °C" tidak ditemukan | di bawah rentang ulasan |
+
+Nilai belum diubah karena angka tomat di deck KSBEC memakai profil ini; pilihan menaikkan malam ke 18 °C dicatat di CLAUDE.md (Pertanyaan terbuka 4). Peet & Welles belum dicek teks lengkapnya (akses berbayar).
 
 ## Udara dalam greenhouse
 
@@ -64,3 +74,10 @@ Perkiraan dari rentang yang sering dikutip untuk tomat greenhouse: siang 08–17
 ## Hasil (CSV ekspor)
 
 Tombol Export results (CSV) di halaman Time series, atau `tools/run-dss.mjs`, menghasilkan satu baris per jam: kondisi, zona, tindakan, titik akhir, Δh, energi, risiko, alarm baseline, dan udara luar. Nama kolom selalu berbahasa Inggris. File ini yang dipakai untuk angka Paper Q1 dan KSBEC.
+
+## Data dari Raspberry Pi (saran 2026-12-10)
+
+- **Log di Pi sendiri**: logger di browser hanya jalan selama halaman terbuka. `tools/pi-logger.py` (Python bawaan, tanpa pustaka tambahan) meminta API tiap interval dan menambah baris ke CSV di Pi, mis. `python3 tools/pi-logger.py http://localhost:5000/api/custom.json /home/pi/greenhouse-log.csv 60`; jalankan saat boot dengan cron `@reboot`. Kolom bersarang jadi kolom bertitik (`sensor.temp`), jadi pemetaan Fields yang sama dengan API bisa dipakai saat CSV dibuka lewat My file. Bacaan yang sama dengan bacaan terakhir dilewati. File ini = ekspor mentah untuk Paper Q1 (jangan di-commit, repo publik).
+- **Data per menit**: aplikasi dan `summary` menghitung **baris**, bukan jam. Untuk angka paper pakai `HOURLY=1 node tools/run-dss.mjs ...` (rata-rata Tdb, W, dan udara luar per jam lewat `toHourly`), atau laporkan sebagai persen waktu. Keputusannya ditulis di definisi metode Paper Q1.
+- **Membuka aplikasi dari Pi** (menghindari mixed content https → http): salin repo ke Pi. Supaya juga bebas CORS, sajikan dari server API yang sama (satu origin), mis. di Flask: `app = Flask(__name__, static_folder="/home/pi/Master", static_url_path="")` dan route `/` → `app.send_static_file("index.html")`; lalu buka `http://192.168.0.104:5000/` di HP dan isi URL API `http://192.168.0.104:5000/api/custom.json`. Kalau aplikasi disajikan di port lain (`python3 -m http.server 8000`), API tetap butuh header CORS (`Access-Control-Allow-Origin`).
+- **Waktu**: tulis waktu lokal tanpa offset, atau dengan offset yang benar (`+09:00`/`Z`); keduanya dibaca benar.

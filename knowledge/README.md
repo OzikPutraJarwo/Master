@@ -21,5 +21,6 @@ Urutan baca yang disarankan:
 | [11-tesis.md](11-tesis.md) | Tesis: identitas, judul EN/KO, struktur dan isi tiap bab, konvensi, status terhadap platform, KSBEC dan Paper Q1 |
 | [12-ppt-ujian.md](12-ppt-ujian.md) | PPT ujian v5: aturan dari Ozik, alur 25 slide, kaitan dengan aplikasi |
 | [13-repo-dan-alur-kerja.md](13-repo-dan-alur-kerja.md) | Satu repo (Master), isi repo, alur satu perubahan sampai deploy, hal yang mudah terlewat |
+| [14-riwayat.md](14-riwayat.md) | Riwayat perubahan lama (2026-10-12 s.d. 2026-11-19), dipindah dari CLAUDE.md |
 
 Angka contoh di folder ini berasal dari dua sumber, keduanya dihitung dengan kode di repo ini, pengaturan default, dan tekanan 101,325 kPa (altitude 0 m): (1) dua **kondisi contoh** (subuh lembap 05:00, 13 °C, W 8,8 g/kg; siang panas kering 13:00, 32 °C, W 15 g/kg), tanpa udara luar, yang juga dipakai di `tests/dss.test.mjs`; (2) **data demo** Korean Squash, yang merupakan data simulasi. Keduanya bukan hasil ukur dan tidak boleh dipakai untuk angka paper, KSBEC, atau tesis. Angka paper akan dihitung dari ekspor mentah Raspberry Pi Ozik setelah datanya ada.

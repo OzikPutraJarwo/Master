@@ -48,3 +48,4 @@ File PPT ada di luar repo (folder proyek Claude `ujian/`). Versi terbaru: **v5 (
 - Screenshot platform untuk PPT dibuat 2026-12-10 (lebar 1440 dan 390 px, deviceScaleFactor 2): halaman awal pilih Air/Light, modul Air halaman Chart, modul Light. Kalau tampilan aplikasi berubah, screenshot di slide 6, 10, 23 (dan gambar tesis lain di slide 9–13, 19) perlu dibuat ulang.
 - QR dan URL di PPT menunjuk ke https://master.kodejarwo.com/; jangan pindahkan alamat ini tanpa memperbarui PPT.
 - Demo default (Korean squash 13 Apr 2026 jam 03:00) sama dengan screenshot; jangan ubah hari/jam contoh tanpa memperbarui PPT.
+- Sejak 2026-12-10 tampilan aplikasi dibekukan sampai sidang (hanya perbaikan bug), supaya screenshot di atas tetap cocok.

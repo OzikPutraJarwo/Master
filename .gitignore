@@ -3,3 +3,4 @@ node_modules/
 # impeccable local state
 .impeccable/review/
 .impeccable/questions/
+smoke-shots/

@@ -36,6 +36,9 @@ Tidak ada build step. File HTML, CSS, dan JavaScript langsung dipakai browser. S
 | `icon/` | `platform.svg` (logo/favicon platform) dan ikon dari aplikasi lama (tombol psikrometrik/Mollier) | – |
 | `tools/run-dss.mjs` | CLI untuk menghitung angka paper dari file data | tidak |
 | `tools/make-demo-data.mjs` | Generator data demo simulasi (menimpa demo yang disesuaikan Ozik) | tidak |
+| `tools/sensitivity.mjs` | Tabel sensitivitas DSS untuk Paper Q1 (satu parameter diubah per baris) | tidak |
+| `tools/smoke.mjs` | Cek browser semua halaman (Playwright, `npm i --no-save playwright`) | browser headless |
+| `tools/pi-logger.py` | Logger API → CSV yang dijalankan di Raspberry Pi | tidak |
 | `psychromol/`, `light/` | Stub redirect untuk link lama | – |
 
 Modul tanpa DOM bisa dijalankan di Node, jadi angka di paper berasal dari kode yang sama persis dengan aplikasi.

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseText, toSeries, toProfile, extractRecords, outsideFromSeries, toTime, outsideLookup } from "../js/data.js";
+import { parseText, toSeries, toProfile, extractRecords, outsideFromSeries, toTime, outsideLookup, toHourly } from "../js/data.js";
 import { humRatioFromRH, state } from "../js/psychro.js";
 import { buildZone } from "../js/zone.js";
 import { recommend } from "../js/dss.js";
@@ -73,6 +73,8 @@ test("API JSON: list path, user field map with dotted paths, outside columns", (
   assert.equal(rows[0].out, undefined);
   assert.equal(outsideFromSeries(rows).length, 1);
   assert.equal(toSeries([{ T: 20, H: 10 }], 101325, { t: "T", hum: "H", humType: "w_gkg" })[0].w, 0.01);
+  const flatCsv = toSeries(parseText("logged_at,sensor.temp,sensor.hum,ts\n2026-12-10T13:00:05,24.1,71,2026-12-10 13:00:00\n", "log.csv"), 101325, map);
+  assert.deepEqual([flatCsv[0].time, flatCsv[0].t], ["2026-12-10T13:00", 24.1]);   // pi-logger CSV, same field map
 });
 
 test("time keys: minutes, plus seconds only for sub-minute logging", () => {
@@ -108,4 +110,15 @@ test("synthetic demo sets: 92 days hourly, flagged synthetic, outside air, tomat
   const tomato = toProfile(read("profiles/tomato-literature.json"));
   assert.equal(tomato.length, 24);
   assert.deepEqual([tomato[13].tdb, tomato[13].vpd, tomato[2].tdb, tomato[2].vpd], [24, 0.8, 17, 0.5]);
+});
+
+test("per-minute rows → hourly means (outside air only when every row has it)", () => {
+  const h = toHourly([
+    { time: "2026-01-01T10:00", t: 20, w: 0.010, out: { t: 5, w: 0.004 } },
+    { time: "2026-01-01T10:30", t: 22, w: 0.012, out: { t: 7, w: 0.006 } },
+    { time: "2026-01-01T11:05", t: 25, w: 0.011 },
+  ]);
+  assert.deepEqual(h.map((r) => r.time), ["2026-01-01T10:00", "2026-01-01T11:00"]);
+  assert.ok(Math.abs(h[0].t - 21) < 1e-12 && Math.abs(h[0].w - 0.011) < 1e-12 && Math.abs(h[0].out.t - 6) < 1e-12);
+  assert.equal(h[1].out, undefined);
 });

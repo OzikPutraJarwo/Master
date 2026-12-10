@@ -34,8 +34,10 @@ function pick(row, field) {
 
 const num = (v) => (v === undefined || v === null || v === "" ? NaN : Number(v));
 
-// Value at a dotted path ("sensor.temp", "items.0.t") or undefined.
+// Value at a dotted path ("sensor.temp", "items.0.t") or undefined. A flat
+// column with that exact name (CSV written by tools/pi-logger.py) wins.
 export function getPath(obj, path) {
+  if (obj && typeof obj === "object" && Object.hasOwn(obj, path)) return obj[path];
   return String(path).split(".").reduce((o, k) => (o === null || o === undefined ? undefined : o[k]), obj);
 }
 
@@ -128,6 +130,24 @@ export function parseText(text, name = "", path = "") {
 
 export const toSeries = (records, p, map) =>
   records.map((r) => toRow(r, p, map)).filter(Boolean).sort((a, b) => a.time.localeCompare(b.time));
+
+// Hourly means of a sub-hourly series (e.g. per-minute Raspberry Pi logs), so
+// counts are hours rather than rows. Tdb and W (and outside air when every
+// row of the hour has it) are averaged; time key "YYYY-MM-DDTHH:00".
+export function toHourly(series) {
+  const groups = new Map();
+  for (const r of series) {
+    const k = r.time.slice(0, 13);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  return [...groups].map(([k, rs]) => {
+    const row = { time: `${k}:00`, t: mean(rs.map((r) => r.t)), w: mean(rs.map((r) => r.w)) };
+    if (rs.every((r) => r.out)) row.out = { t: mean(rs.map((r) => r.out.t)), w: mean(rs.map((r) => r.out.w)) };
+    return row;
+  });
+}
 
 // Outside air carried as columns of the inside series.
 export const outsideFromSeries = (series) => series.filter((r) => r.out).map((r) => ({ time: r.time, ...r.out }));

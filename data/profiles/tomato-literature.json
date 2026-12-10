@@ -6,17 +6,17 @@
     "tdb": "degC",
     "vpd": "kPa"
   },
-  "status": "Estimate for the demo. Values follow commonly cited greenhouse tomato ranges; exact numbers and DOIs still need to be checked against the sources before any use in a paper.",
+  "status": "Estimate for the demo, checked against Shamshiri et al. (2018) on 2026-12-10: the day temperature and VPD values are supported; the night value (17 degC, band 15.5-18.5) sits below the night ranges in that review (17-19 degC Omafra 2005; 18.5-21 degC Jones 2013) and Peet and Welles (2005) was not checked in full text. Not for paper results.",
   "derivation": {
-    "day_08_17": "Tdb 24 = centre of a 22-26 degC day optimum for greenhouse tomato; VPD 0.8 kPa, inside the 0.3-1.0 kPa range given as ideal for tomato (Shamshiri et al. 2018)",
-    "night_19_06": "Tdb 17 = centre of a 15-19 degC night optimum (Shamshiri et al. 2018; Peet and Welles 2005); VPD 0.5 kPa",
+    "day_08_17": "Tdb 24 = centre of 22-26 degC: Shamshiri et al. (2018) Table 1 lists 22-25 degC for fruit growth and fruit-set and 22-26 degC for fruit addition (Sato et al. 2000; Adams et al. 2001). VPD 0.8 kPa: optimal VPD 0.3-1.0 kPa across sources, and 0.8 kPa suggested as optimal day and night (Iraqi et al. 1995), both in Shamshiri et al. (2018) p. 292",
+    "night_19_06": "Tdb 17 = lower end of 17-19 degC for full harvest at night (Omafra 2005, in Shamshiri et al. 2018 Table 1); Jones (2013) gives 18.5-21 degC at night in the same table. The earlier note '15-19 degC night optimum' was not found in Shamshiri et al. (2018). VPD 0.5 kPa, inside 0.3-1.0 kPa",
     "transition_07_18": "linear midpoint of day and night values",
     "day_night_hours": "assumption, same as the aehobak profile: 08-17 day, 19-06 night",
     "default_zone_tolerances": "tTol 1.5 degC (day 22.5-25.5, night 15.5-18.5), vpdTol 0.5 kPa, vpdMin 0.3 kPa (day 0.3-1.3, night 0.3-1.0)"
   },
   "references": [
     "Shamshiri RR, Jones JW, Thorp KR, Ahmad D, Che Man H, Taheri S (2018) Review of optimum temperature, humidity, and vapour pressure deficit for microclimate evaluation and control in greenhouse cultivation of tomato: a review. Int Agrophysics 32:287-302. doi:10.1515/intag-2017-0005",
-    "Peet MM, Welles G (2005) Greenhouse tomato production. In: Heuvelink E (ed) Tomatoes. CABI, Wallingford, pp 257-304"
+    "Peet MM, Welles G (2005) Greenhouse tomato production. In: Heuvelink E (ed) Tomatoes. CABI, Wallingford, pp 257-304. doi:10.1079/9780851993966.0257"
   ],
   "rows": [
     {
