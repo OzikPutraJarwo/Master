@@ -12,6 +12,7 @@ File PPT ada di luar repo (folder proyek Claude `ujian/`). Versi terbaru: **v5 (
 - Tanpa judul slide di slide isi (gaya template Ozik), tanpa bagian Literature Review. Gaya mengikuti deck KSBEC (header teal, warna 00736B/00A296, font Aptos, chevron navigasi).
 - Isi diambil dari teks dan gambar tesis; tambahan visual hanya ikon, QR, dan screenshot platform.
 - Platform disebut **Greenhouse Environment Tools**, modul **Air** dan **Light** (PPT sudah dibingkai begitu sejak v5).
+- Puncak kurva V(λ) di 555 nm disebut **kuning**, bukan hijau (profesor lewat Ozik, 2026-12-10); berlaku juga di naskah tesis.
 
 ## Alur v5
 

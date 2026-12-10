@@ -4,7 +4,7 @@ Modul Light = isi tesis **Chapter 2**. Asalnya aplikasi lama `lux-ppfd-irr` di r
 
 ## Masalah yang dijawab
 
-- Lux meter menimbang cahaya menurut mata manusia (kurva CIE V(λ), puncak hijau 555 nm). Tanaman memakai foton 400–700 nm (PAR), jadi yang penting adalah **PPFD** (µmol·m⁻²·s⁻¹).
+- Lux meter menimbang cahaya menurut mata manusia (kurva CIE V(λ), puncak di kuning, 555 nm; profesor minta 555 nm disebut kuning, bukan hijau). Tanaman memakai foton 400–700 nm (PAR), jadi yang penting adalah **PPFD** (µmol·m⁻²·s⁻¹).
 - Rasio lux → PPFD bergantung pada spektrum. Faktor matahari yang biasa dipakai (±18,5 per 1000 lux, Thimijan & Heins 1983) hanya benar untuk matahari. LED merah–biru memberi sedikit lux tapi banyak foton.
 - Sensor kuantum mahal (kepala sensor saja US$200–400); lux meter murah dan banyak dimiliki petani.
 
